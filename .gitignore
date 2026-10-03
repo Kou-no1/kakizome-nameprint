@@ -1,0 +1,5 @@
+# This app is distributed as one HTML file.
+*
+!.gitignore
+!README.md
+!kakizome.html
