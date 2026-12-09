@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="名簿を外部送信せず、書初めの氏名見本を一括印刷する単一HTMLアプリ。">
 <title>書初め 名まえ工房</title>
-<meta name="app-version" content="1.2.0">
+<meta name="app-version" content="1.3.0">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23a62d36'/%3E%3Cpath d='M8 8h16M16 5v17M7 14h18M9 20h14v7H9z' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
 <style>
 :root{--ink:#182431;--muted:#586575;--line:#dbe1e7;--paper:#fff;--bg:#eff2f6;--accent:#a62d36;--accent-soft:#fff0f0;--blue:#25455f;--serif:"Yu Mincho","YuMincho","Hiragino Mincho ProN","MS Mincho",serif}
@@ -31,6 +31,8 @@ body{font-family:"BIZ UDPゴシック","UD デジタル 教科書体 N","Yu Goth
 
 /* Font comparison and portable print settings */
 .font-picker{display:grid;gap:10px;margin-top:10px}.font-picker h3{font-size:14px;margin:0}.font-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.font-card{display:flex;flex-direction:column;align-items:center;gap:3px;white-space:normal;min-width:0;min-height:104px;padding:8px;border:1px solid #aab8c6;border-radius:8px;text-align:center;background:white;line-height:1.3}.font-card strong{font-size:13px;overflow-wrap:anywhere}.font-card .font-glyph{font-size:21px;line-height:1.5;overflow-wrap:anywhere;color:var(--ink)}.font-card small{font-size:11px;color:var(--muted);font-weight:400;overflow-wrap:anywhere}.font-card[aria-pressed="true"]{border:2px solid var(--accent);background:var(--accent-soft)}.font-card[aria-pressed="true"] strong::before{content:"✓ "}.font-card:hover{background:#f3f5f8}.font-card[aria-pressed="true"]:hover{background:var(--accent-soft)}.font-current{display:grid;gap:4px;padding:12px;background:#f7f5f0;border:1px solid #d8d2c8;border-radius:8px}.font-current strong{font-size:14px;overflow-wrap:anywhere}.font-current-sample{font-size:28px;line-height:1.65;overflow-wrap:anywhere}.font-current small{font-size:12px;color:#536071}.font-more{border:1px solid var(--line);border-radius:8px}.card .font-more>summary{padding:13px 12px;font-size:14px}.font-more-body{padding:12px;display:grid;gap:10px}.font-filter{display:flex;flex-wrap:wrap;gap:8px}.font-filter button{font-size:12px;min-height:44px;padding:5px 9px;white-space:normal}.font-filter button[aria-pressed="true"]{background:var(--accent-soft);border:2px solid var(--accent);color:#79222a}.font-filter button[aria-pressed="true"]::before{content:"✓ "}.font-result-count,.font-local-status{font-size:12px;color:var(--muted);margin:0}.font-search{min-height:48px}.font-custom-btn,#font-local-scan,#font-more-results{white-space:normal;min-height:48px}.settings-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 0}.settings-actions button{min-height:48px;white-space:normal}.settings-status{font-size:13px;margin:7px 0 0;overflow-wrap:anywhere}@media(max-width:360px){.font-card .font-glyph{font-size:18px}.settings-actions{grid-template-columns:1fr}}
+
+.size-preset{background:#faf7f1;border:1px solid #ded7c9;border-radius:8px;padding:12px;margin-bottom:14px}.size-preset strong,.offset-panel strong{font-size:14px}.size-preset-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}.size-preset-grid button{min-height:64px;white-space:normal;line-height:1.35;padding:8px 4px;border-color:#aab8c6}.size-preset-grid button span{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:4px}.size-preset-grid button[aria-pressed="true"]{border:2px solid var(--accent);background:var(--accent-soft);color:#79222a}.size-preset-grid button[aria-pressed="true"] strong::before{content:"✓ "}.grade-font-area{border:1px solid var(--line);padding:12px;border-radius:8px;margin-top:14px}.grade-font-area h3{font-size:15px;margin:0 0 8px}.grade-font-sample{font-size:26px;text-align:center;background:#f7f5f0;padding:6px;border-radius:6px;margin-top:8px}.offset-panel{margin-top:15px;border-top:1px solid var(--line);padding-top:14px}.offset-panel button{min-height:48px;margin-top:8px}.font-picker>h3::before{content:"氏名の書体："}
 </style>
 <style id="page-style">@page{size:A4 portrait;margin:0}</style>
 </head>
@@ -63,6 +65,7 @@ body{font-family:"BIZ UDPゴシック","UD デジタル 教科書体 N","Yu Goth
   </div></section>
   <section class="card"><div class="card-body">
    <h2 class="section-title"><span class="step">2</span>サイズと学年を決める</h2>
+<div class="size-preset"><strong>見本のサイズから始める</strong><div class="size-preset-grid" id="size-presets" role="group" aria-label="見本サイズの目安"></div><p class="note">書写用紙の名前欄に合わせるための見本寸法です。用紙や学校ごとに異なるので、実際の名前欄を測って調整してください。</p></div>
    <div class="row" style="margin-top:0"><label>見本の幅（mm）<input id="label-width" type="number" value="28" min="10" max="500" step="1"></label><label>見本の高さ（mm）<input id="label-height" type="number" value="180" min="20" max="1000" step="1"></label></div>
    <div class="row"><label>印刷用紙<select id="paper"><option value="a4">A4（210 × 297 mm）</option><option value="a3">A3（297 × 420 mm）</option><option value="b4">B4 JIS（257 × 364 mm）</option><option value="letter">Letter（216 × 279 mm）</option><option value="custom">用紙サイズを指定</option></select></label><label>用紙の向き<select id="orientation"><option value="portrait">縦</option><option value="landscape">横</option></select></label></div>
    <div class="row" id="custom-paper" hidden><label>用紙の短辺（mm）<input id="paper-width" type="number" value="210" min="30" max="1000"></label><label>用紙の長辺（mm）<input id="paper-height" type="number" value="297" min="30" max="1000"></label></div>
@@ -89,7 +92,7 @@ body{font-family:"BIZ UDPゴシック","UD デジタル 教科書体 N","Yu Goth
  <label id="custom-font-wrap" hidden>この端末の書体名<input id="custom-font" maxlength="180" placeholder="例：HG正楷書体-PRO" autocomplete="off" spellcheck="false"></label>
  <p class="note font-info" id="font-info"></p><p class="note" id="installed-font-note"></p>
 </div>
-<div class="row"><label>文字の方向<select id="direction"><option value="vertical">縦書き</option><option value="horizontal">横書き</option></select></label></div>
+<div class="grade-font-area"><h3>学年の書体</h3><label>学年用の書体<select id="grade-font"><option value="same">氏名と同じ</option><option value="textbook">教科書体</option><option value="kaisho">楷書体</option><option value="mincho">明朝体</option><option value="gothic">ゴシック体</option><option value="custom">書体名を指定</option></select></label><label id="grade-custom-wrap" hidden>学年用の書体名<input id="custom-grade-font" maxlength="180" list="grade-font-candidates" placeholder="例：HG正楷書体-PRO" autocomplete="off" spellcheck="false"></label><datalist id="grade-font-candidates"></datalist><div id="grade-font-sample" class="grade-font-sample" aria-label="学年書体の見本">小四</div><p class="note">氏名と異なる書体で印刷できます。未導入時は代替書体になります。</p></div><div class="row"><label>文字の方向<select id="direction"><option value="vertical">縦書き</option><option value="horizontal">横書き</option></select></label></div>
 <div class="row"><label>名前の最大サイズ（mm）<input id="name-size" type="number" value="18" min="2" max="200" step="0.5"></label><label>学年のサイズ（mm）<input id="grade-size" type="number" value="7" min="2" max="100" step="0.5"></label></div>
    <label for="grade-size-slider" style="margin-top:14px">学年の大きさを調節</label>
    <div class="inline-field"><input id="grade-size-slider" type="range" value="7" min="2" max="30" step="0.5" aria-describedby="grade-size-note"><output id="grade-size-output" for="grade-size-slider grade-size">7 mm</output></div>
@@ -108,7 +111,7 @@ body{font-family:"BIZ UDPゴシック","UD デジタル 教科書体 N","Yu Goth
    <label class="check" style="margin-top:12px"><input id="print-guides" type="checkbox" checked>切り取り枠を印刷する</label>
    <label class="check" style="margin-top:12px"><input id="center-guide" type="checkbox">文字の中心線を印刷する</label>
    <p class="note">自動調整をオフにすると指定サイズ・基本字間を使います。枠からはみ出す場合は印刷前にお知らせします。</p>
-<div class="settings-actions"><button id="save-settings" type="button" class="secondary">印刷設定を保存</button><button id="load-settings" type="button" class="secondary">印刷設定を読み込む</button></div><input id="settings-file" type="file" accept=".json,application/json" hidden><p class="note">設定だけをJSONファイルに保存します。名簿・個別編集・氏名見本は含めません。自由表記と書体名は設定に含まれるので個人名を入れないでください。</p><p id="settings-status" class="settings-status" role="status"></p>
+<div class="offset-panel"><strong>印刷位置を微調整（mm）</strong><div class="row"><label>左右（＋で右）<input id="offset-x" type="number" value="0" min="-10" max="10" step="0.5"></label><label>上下（＋で下）<input id="offset-y" type="number" value="0" min="-10" max="10" step="0.5"></label></div><button id="reset-offset" type="button" class="secondary full">位置補正を0に戻す</button><p class="note">用紙全体の見本位置を調整します。はみ出しがある場合は印刷を停止します。</p></div><div class="settings-actions"><button id="save-settings" type="button" class="secondary">印刷設定を保存</button><button id="load-settings" type="button" class="secondary">印刷設定を読み込む</button></div><input id="settings-file" type="file" accept=".json,application/json" hidden><p class="note">設定だけをJSONファイルに保存します。名簿・個別編集・氏名見本は含めません。自由表記と書体名は設定に含まれるので個人名を入れないでください。</p><p id="settings-status" class="settings-status" role="status"></p>
   </div></details></section>
  </aside>
  <section class="workspace" id="print-workspace" aria-label="印刷プレビュー" tabindex="-1">
@@ -192,7 +195,7 @@ function initializeFontPicker(){
 async function scanLocalFonts(){
  const btn=$('font-local-scan'),status=$('font-local-status');if(typeof window.queryLocalFonts!=='function'){status.textContent='一覧取得に非対応です。候補一覧・直接入力を利用してください。';return}
  btn.disabled=true;status.textContent='ブラウザーの許可を確認しています。';
- try{const fonts=await window.queryLocalFonts();detectedFonts.clear();for(const item of fonts){const n=typeof item.family==='string'?item.family.trim():'';if(!n||n.length>180||/[\u0000-\u001f\u007f]/.test(n))continue;detectedFonts.add(normFont(n));if(!fontNames.has(n)){fontNames.add(n);addFontOption(n)}}status.textContent='端末の書体一覧 '+detectedFonts.size+'ファミリーを取得しました。日本語対応は個別確認が必要です。';$('font-search').value='';setFontFilter('端末一覧')}catch{status.textContent='一覧を取得できませんでした（権限・ブラウザー制限など）。候補一覧や直接入力を利用できます。'}finally{btn.disabled=false}
+ try{const fonts=await window.queryLocalFonts();detectedFonts.clear();for(const item of fonts){const n=typeof item.family==='string'?item.family.trim():'';if(!n||n.length>180||/[\u0000-\u001f\u007f]/.test(n))continue;detectedFonts.add(normFont(n));if(!fontNames.has(n)){fontNames.add(n);addFontOption(n)}}status.textContent='端末の書体一覧 '+detectedFonts.size+'ファミリーを取得しました。日本語対応は個別確認が必要です。';addGradeCandidates();$('font-search').value='';setFontFilter('端末一覧')}catch{status.textContent='一覧を取得できませんでした（権限・ブラウザー制限など）。候補一覧や直接入力を利用できます。'}finally{btn.disabled=false}
 }
 
 const PAPER = {a4:[210,297],a3:[297,420],b4:[257,364],letter:[215.9,279.4]};
@@ -308,18 +311,21 @@ function renderRoster(){
 }
 function readSettings(){
  const s={width:num('label-width',10,500),height:num('label-height',20,1000),margin:num('margin',0,100),gap:num('gap',0,100),padding:num('padding',0,50),copies:num('copies',1,30),nameSize:num('name-size',2,200),gradeSize:num('grade-size',2,100),year:Number($('year').value),school:$('school').value,gradeFormat:$('grade-format').value,gradePosition:$('grade-position').value,customGrade:$('custom-grade').value,font:selectedFont(),weight:fontSpec($('font').value,$('custom-font').value,$('bold').checked).weight,vertical:$('direction').value==='vertical',auto:$('auto-size').checked,fill:Number($('fill').value)/100,spacing:Number($('spacing').value)/100,surnameGap:Number($('surname-gap').value)/100,align:$('align').value,tone:$('tone').value,printGuides:$('print-guides').checked,centerGuide:$('center-guide').checked};
+ const gradeChoice=$('grade-font').value,gradeSpec=gradeChoice==='same'?{family:s.font,weight:s.weight}:fontSpec(gradeChoice,$('custom-grade-font').value,$('bold').checked);s.gradeFont=gradeSpec.family;s.gradeWeight=gradeSpec.weight;s.offsetX=num('offset-x',-10,10);s.offsetY=num('offset-y',-10,10);
  let [w,h]=$('paper').value==='custom'?[num('paper-width',30,1000),num('paper-height',30,1000)]:PAPER[$('paper').value];
  if($('orientation').value==='landscape')[w,h]=[h,w];s.paperW=w;s.paperH=h;
  return s;
 }
 function getLayout(s){
- if([s.width,s.height,s.margin,s.gap,s.padding,s.copies,s.nameSize,s.gradeSize,s.paperW,s.paperH].some(n=>!Number.isFinite(n)))throw new Error('サイズ欄に、指定範囲内の数値を入力してください。');
+ if([s.width,s.height,s.margin,s.gap,s.padding,s.copies,s.nameSize,s.gradeSize,s.paperW,s.paperH,s.offsetX??0,s.offsetY??0].some(n=>!Number.isFinite(n)))throw new Error('サイズ欄に、指定範囲内の数値を入力してください。');
  if(!Number.isInteger(s.copies))throw new Error('1名あたりの枚数は整数で指定してください。');
  if(s.width<=s.padding*2+1||s.height<=s.padding*2+1)throw new Error('見本の内側余白が大きすぎます。幅・高さより小さくしてください。');
  if(s.customGrade.length>30)throw new Error('学年の自由表記は30文字以内で指定してください。');
  const cols=Math.floor((s.paperW-s.margin*2+s.gap+1e-6)/(s.width+s.gap)),rows=Math.floor((s.paperH-s.margin*2+s.gap+1e-6)/(s.height+s.gap));
  if(cols<1||rows<1)throw new Error('指定した見本が用紙に入りません。見本を小さくするか、用紙・向き・余白を変更してください。');
- return {cols,rows,capacity:cols*rows};
+ const x=s.margin+(s.offsetX??0),y=s.margin+(s.offsetY??0),right=x+cols*s.width+(cols-1)*s.gap,bottom=y+rows*s.height+(rows-1)*s.gap;
+ if(x<-.000001||y<-.000001||right>s.paperW+.000001||bottom>s.paperH+.000001)throw new Error('印刷位置の補正で見本が用紙からはみ出します。補正量を小さくするか、余白を調整してください。');
+ return {cols,rows,capacity:cols*rows,x,y,right,bottom};
 }
 // Each glyph retains its aspect ratio. Canvas metrics account for installed fonts.
 function metrics(glyph,font,weight,vertical){
@@ -371,15 +377,15 @@ function labelSVG(person,s){
   if(s.gradePosition==='right'&&s.vertical){const gw=Math.min(s.gradeSize,iw*.32),gutter=Math.min(2,iw*.06);gradeBox={x:s.width-p-gw,y:p,w:gw,h:ih};nameBox.w=iw-gw-gutter}
   else {const gh=Math.min(s.gradePosition==='above'&&s.vertical?Math.max(s.gradeSize*1.1,chars(grade).length*s.gradeSize*1.06):s.gradeSize*1.2,ih*.4),gutter=Math.min(3,ih*.03);gradeBox={x:p,y:p,w:iw,h:gh};nameBox.y=p+gh+gutter;nameBox.h=ih-gh-gutter}
  }
- const name=fitText(person.name,nameBox,s,s.nameSize),gradeFit=grade?fitText(grade,gradeBox,s,s.gradeSize,true):null;
+ const gs={...s,font:s.gradeFont||s.font,weight:s.gradeWeight||s.weight};const name=fitText(person.name,nameBox,s,s.nameSize),gradeFit=grade?fitText(grade,gradeBox,gs,s.gradeSize,true):null;
  if(s.centerGuide){const line=s.vertical?{x1:nameBox.x+nameBox.w/2,x2:nameBox.x+nameBox.w/2,y1:p,y2:s.height-p}:{x1:p,x2:s.width-p,y1:nameBox.y+nameBox.h/2,y2:nameBox.y+nameBox.h/2};svg.append(svgElement('line',{...line,stroke:'#bbb','stroke-width':.15,'stroke-dasharray':'1.5 1.5',class:'center-guide'}))}
- for(const fit of [name,gradeFit].filter(Boolean)){for(const item of fit.items){const el=svgElement('text',{x:item.x,y:item.y,'font-size':fit.fontSize,'font-family':s.font,'font-weight':s.weight,'text-anchor':'middle',fill:s.tone});if(s.vertical){el.style.writingMode='vertical-rl';el.style.textOrientation='upright';el.style.dominantBaseline='central'}el.textContent=item.char;svg.append(el)}}
+ for(const [fit,style] of [[name,s],[gradeFit,gs]]){if(!fit)continue;for(const item of fit.items){const el=svgElement('text',{x:item.x,y:item.y,'font-size':fit.fontSize,'font-family':style.font,'font-weight':style.weight,'text-anchor':'middle',fill:s.tone});if(s.vertical){el.style.writingMode='vertical-rl';el.style.textOrientation='upright';el.style.dominantBaseline='central'}el.textContent=item.char;svg.append(el)}}
  return {svg,overflow:name.overflow||gradeFit?.overflow,small:name.small||gradeFit?.small,fontSize:name.fontSize};
 }
 function makeSheet(group,s,geometry,preview=false){
  const sheet=document.createElement('div');sheet.className='sheet';sheet.style.width=s.paperW+'mm';sheet.style.height=s.paperH+'mm';
  for(const [i,person] of group.entries()){
-  const label=document.createElement('div');label.className='label';label.style.width=s.width+'mm';label.style.height=s.height+'mm';label.style.left=(s.margin+(i%geometry.cols)*(s.width+s.gap))+'mm';label.style.top=(s.margin+Math.floor(i/geometry.cols)*(s.height+s.gap))+'mm';
+  const label=document.createElement('div');label.className='label';label.style.width=s.width+'mm';label.style.height=s.height+'mm';label.style.left=(geometry.x+(i%geometry.cols)*(s.width+s.gap))+'mm';label.style.top=(geometry.y+Math.floor(i/geometry.cols)*(s.height+s.gap))+'mm';
   label.append(person.svg.cloneNode(true));
   if(preview?$('preview-guides').checked:s.printGuides){const guide=document.createElement('div');guide.className='guide';label.append(guide)}sheet.append(label);
  }
@@ -390,7 +396,7 @@ function updateConditional(s){
  $('grade-size-output').textContent=Number.isFinite(s.gradeSize)?s.gradeSize+' mm':'— mm';
  $('custom-paper').hidden=$('paper').value!=='custom';$('custom-grade-wrap').hidden=$('grade-format').value!=='custom';$('custom-grade-note').hidden=$('grade-format').value!=='custom';$('custom-font-wrap').hidden=$('font').value!=='custom';
  $('fill-output').textContent=$('fill').value+'%';$('spacing-output').textContent=$('spacing').value+'%';$('surname-gap-output').textContent=$('surname-gap').value+'%';
- syncFontPicker();
+ syncFontPicker();syncGradeFont(s);syncSizePresets(s);
  $('paper-badge').textContent=($('paper').selectedOptions[0].textContent.split('（')[0])+'・'+($('orientation').value==='portrait'?'縦':'横');$('size-summary').textContent=`${s.width||'—'} × ${s.height||'—'} mm`;
 }
 function render(){
@@ -436,7 +442,7 @@ function hasRoster(){return Boolean(roster.length||$('roster-input').value.trim(
 function confirmReplace(message){return !hasRoster()||window.confirm(message)}
 function goPreview(){const workspace=$('print-workspace');workspace.focus({preventScroll:true});workspace.scrollIntoView({block:'start',behavior:'auto'})}
 function startPrint(pageOnly){render();if($('print').disabled)return;printScope=pageOnly?currentPage:null;preparePrint();try{window.print()}catch(e){printScope=null;$('print-root').replaceChildren();notify('印刷画面を開けませんでした')}}
-const settingIds=['label-width','label-height','paper','orientation','paper-width','paper-height','year','grade-format','school','grade-position','custom-grade','font','direction','custom-font','name-size','grade-size','auto-size','margin','gap','padding','copies','fill','spacing','surname-gap','align','tone','bold','print-guides','center-guide'];
+const settingIds=['grade-font','custom-grade-font','offset-x','offset-y','label-width','label-height','paper','orientation','paper-width','paper-height','year','grade-format','school','grade-position','custom-grade','font','direction','custom-font','name-size','grade-size','auto-size','margin','gap','padding','copies','fill','spacing','surname-gap','align','tone','bold','print-guides','center-guide'];
 function validatePreset(payload,schema){
  if(!payload||typeof payload!=='object'||Array.isArray(payload)||payload.appId!=='kakizome-nameprint'||payload.schemaVersion!==1)throw Error('対応する設定ファイルではありません。');
  const data=payload.settings,keys=Object.keys(schema);
@@ -450,19 +456,45 @@ function validatePreset(payload,schema){
    if(rule.type==='select'&&!rule.options.includes(v)&&!(k==='font'&&v.startsWith('local:')&&v.slice(6).trim()))throw Error('選択肢が正しくありません：'+k);
    if(rule.type==='number'||rule.type==='range'){const n=Number(v),q=(n-rule.min)/rule.step;if(!v.trim()||!Number.isFinite(n)||n<rule.min||n>rule.max||Math.abs(q-Math.round(q))>1e-7)throw Error('数値が範囲外です：'+k)}
    if(k==='custom-grade'&&v.length>30)throw Error('自由表記は30文字以内です。');
-   if(k==='custom-font'&&v.length>180)throw Error('書体名は180文字以内です。');
+   if((k==='custom-font'||k==='custom-grade-font')&&v.length>180)throw Error('書体名は180文字以内です。');
   }
   result[k]=v;
  }
  if(result.font?.startsWith('local:')&&!schema.font.options.includes(result.font)){result['custom-font']=result.font.slice(6);result.font='custom'}
  return result;
 }
+const DEFAULT_V2={"grade-font":"same","custom-grade-font":"","offset-x":"0","offset-y":"0"};
+function migratePreset(payload,schema){
+ if(!payload||typeof payload!=='object'||Array.isArray(payload)||payload.appId!=='kakizome-nameprint'||![1,2].includes(payload.schemaVersion))throw Error('対応する設定ファイル（バージョン1または2）ではありません。');
+ const data=payload.settings;
+ if(!data||typeof data!=='object'||Array.isArray(data))throw Error('設定データがありません。');
+ // v1 can contain only the original keys; v2 must supply all keys.
+ let values={...data};
+ if(payload.schemaVersion===1){
+  for(const k of Object.keys(DEFAULT_V2))if(Object.hasOwn(schema,k)){if(Object.hasOwn(values,k))throw Error('旧版の設定に未対応の項目が含まれています。');values[k]=DEFAULT_V2[k]}
+ }
+ return validatePreset({appId:payload.appId,schemaVersion:1,settings:values},schema);
+}
+const SIZE_PRESETS={"narrow":{"width":20,"height":120,"paper":"a4","orientation":"portrait","nameSize":13,"gradeSize":5,"padding":2},"normal":{"width":28,"height":180,"paper":"a4","orientation":"portrait","nameSize":18,"gradeSize":7,"padding":3},"long":{"width":35,"height":240,"paper":"a4","orientation":"portrait","nameSize":24,"gradeSize":8,"padding":3},"large":{"width":40,"height":320,"paper":"a3","orientation":"portrait","nameSize":28,"gradeSize":9,"padding":4}};
+const SIZE_LABELS={narrow:'小さめ・名前欄が細い',normal:'標準的な見本',long:'縦長の見本',large:'大きな見本'};
+function initializeSizePresets(){
+ for(const [key,p] of Object.entries(SIZE_PRESETS)){const b=document.createElement('button');b.type='button';b.dataset.size=key;b.setAttribute('aria-pressed','false');const title=document.createElement('strong');title.textContent=SIZE_LABELS[key];const info=document.createElement('span');info.textContent=p.width+' × '+p.height+' mm / '+p.paper.toUpperCase();b.append(title,info);b.addEventListener('click',()=>applySizePreset(key));$('size-presets').append(b)}
+}
+function applySizePreset(key){
+ const p=SIZE_PRESETS[key];if(!p)return;
+ $('label-width').value=p.width;$('label-height').value=p.height;$('paper').value=p.paper;$('orientation').value=p.orientation;$('name-size').value=p.nameSize;$('grade-size').value=p.gradeSize;$('padding').value=p.padding;$('offset-x').value=0;$('offset-y').value=0;
+ // Preserve roster, font, tone, paper margins and all other existing settings.
+ render();notify('見本サイズの目安を設定しました。実際の名前欄を測って調整してください。')
+}
+function syncSizePresets(s){for(const b of $('size-presets').querySelectorAll('button')){const p=SIZE_PRESETS[b.dataset.size];b.setAttribute('aria-pressed',String(s.width===p.width&&s.height===p.height&&$('paper').value===p.paper&&$('orientation').value===p.orientation&&s.nameSize===p.nameSize&&s.gradeSize===p.gradeSize&&s.padding===p.padding&&s.offsetX===0&&s.offsetY===0))}}
+function syncGradeFont(s){$('grade-custom-wrap').hidden=$('grade-font').value!=='custom';const sample=$('grade-font-sample');sample.style.fontFamily=s.gradeFont;sample.style.fontWeight=s.gradeWeight;sample.textContent=gradeText('',s)||'小四'}
+function addGradeCandidates(){const d=$('grade-font-candidates');d.replaceChildren();for(const name of fontNames){const o=document.createElement('option');o.value=name;d.append(o)}}
 function settingSchema(){const schema=Object.create(null);for(const id of settingIds){const el=$(id);schema[id]=el.tagName==='SELECT'?{type:'select',options:[...el.options].map(o=>o.value)}:el.type==='number'||el.type==='range'?{type:el.type,min:Number(el.min),max:Number(el.max),step:Number(el.step||1)}:{type:el.type}}return schema}
 function settingsSnapshot(){return Object.fromEntries(settingIds.map(id=>{const el=$(id);return [id,el.type==='checkbox'?el.checked:el.value]}))}
 function applySnapshot(values){for(const id of settingIds){const el=$(id);if(el.type==='checkbox')el.checked=values[id];else el.value=values[id]}}
 function settingsStatus(message,error=false){$('settings-status').textContent=message;$('settings-status').className='settings-status'+(error?' error':'')}
-function saveSettings(){try{const payload={appId:'kakizome-nameprint',schemaVersion:1,settings:settingsSnapshot()};validatePreset(payload,settingSchema());getLayout(readSettings());const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='kakizome-print-settings-v1.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);settingsStatus('印刷設定のみ保存しました。')}catch(e){settingsStatus(e.message,true)}}
-async function importSettings(file){if(!file)return;try{if(file.size>65536)throw Error('設定ファイルは64KB以下にしてください。');const payload=JSON.parse(await file.text()),values=validatePreset(payload,settingSchema()),previous=settingsSnapshot();if(!window.confirm('現在の印刷設定を読み込んだ設定に変更しますか？ 名簿はそのままです。'))return;try{applySnapshot(values);getLayout(readSettings())}catch(e){applySnapshot(previous);throw e}metricCache.clear();render();settingsStatus('印刷設定を読み込みました。名簿は変更していません。')}catch(e){settingsStatus('読み込みできません：'+e.message,true)}}
+function saveSettings(){try{const payload={appId:'kakizome-nameprint',schemaVersion:2,settings:settingsSnapshot()};migratePreset(payload,settingSchema());getLayout(readSettings());const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='kakizome-print-settings-v2.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);settingsStatus('印刷設定のみ保存しました。')}catch(e){settingsStatus(e.message,true)}}
+async function importSettings(file){if(!file)return;try{if(file.size>65536)throw Error('設定ファイルは64KB以下にしてください。');const payload=JSON.parse(await file.text()),values=migratePreset(payload,settingSchema()),previous=settingsSnapshot();if(!window.confirm('現在の印刷設定を読み込んだ設定に変更しますか？ 名簿はそのままです。'))return;try{applySnapshot(values);getLayout(readSettings())}catch(e){applySnapshot(previous);throw e}metricCache.clear();render();settingsStatus('印刷設定を読み込みました。名簿は変更していません。')}catch(e){settingsStatus('読み込みできません：'+e.message,true)}}
 $('save-settings').addEventListener('click',saveSettings);$('load-settings').addEventListener('click',()=>$('settings-file').click());
 $('settings-file').addEventListener('change',async()=>{const file=$('settings-file').files[0];$('settings-file').value='';await importSettings(file)});
 settingIds.forEach(id=>$(id).addEventListener('input',render));
@@ -484,6 +516,10 @@ $('select-none').addEventListener('click',()=>{roster.forEach(p=>p.enabled=false
 $('download-html').addEventListener('click',()=>{const blob=new Blob([cleanSource],{type:'text/html;charset=utf-8'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='書初め_名まえ工房.html';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);notify('名簿を含まないHTMLを保存します')});
 initializeFontOptions();
 initializeFontPicker();
+addGradeCandidates();
+initializeSizePresets();
+buildChoices('grade-font',{},'学年用の書体');
+$('reset-offset').addEventListener('click',()=>{$('offset-x').value=0;$('offset-y').value=0;render()});
 buildChoices('paper',{a4:'A4',a3:'A3',b4:'B4',letter:'Letter',custom:'任意'},'印刷用紙');
 buildChoices('orientation',{},'用紙の向き');
 buildChoices('year',{'0':'なし'},'共通の学年');
